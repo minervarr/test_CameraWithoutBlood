@@ -3,7 +3,8 @@
 # git submodule update --init --recursive) and the documentation in doc_CameraWithoutBlood.
 # The original repository had NO tests and NO CMakeLists that runs on the host. The tests registered here are NEW:
 #   cwb_static_check            python syntax of the tools, .gitmodules layout (audio_engine = src_AudioEngine), no secrets / absolute paths
-#   cwb_native_arm64_build      (only if the Android NDK + SDK cmake 3.22.1 are found) cross-build of libcamera_recorder.so (baseline equivalent)
+#   cwb_native_arm64_build      (only if the Android NDK + SDK cmake 3.22.1 are found) cross-build of libcamera_recorder.so (baseline equivalent);
+#                               SKIPPED (exit 77) if libs/thirdparty/onnxruntime/lib/arm64-v8a/libonnxruntime.so is missing in src_
 #   cwb_gradle_java_compile     (only if a gradle executable is found) :camera/:demo/:engine-audio compileDebugJavaWithJavac, offline
 # Nothing here runs on a phone: camera, USB DAC, HEVC encoder, Vulkan on device and the .apk/.aar packaging are NOT tested.
 #
@@ -58,11 +59,13 @@ if(NOT CWB_SDK_CMAKE_BIN AND _sdk AND EXISTS "${_sdk}/cmake/3.22.1/bin/cmake")
 endif()
 if(CWB_NDK AND CWB_SDK_CMAKE_BIN)
   add_test(NAME cwb_native_arm64_build
-           COMMAND ${CMAKE_COMMAND} -DSRC_DIR=${CWB_SRC_DIR} -DBIN_DIR=${CMAKE_BINARY_DIR}/native_arm64
+           COMMAND ${Python3_EXECUTABLE} -B -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_build_gate.py
+                   "${CWB_SRC_DIR}" ${CMAKE_COMMAND}
+                   -DSRC_DIR=${CWB_SRC_DIR} -DBIN_DIR=${CMAKE_BINARY_DIR}/native_arm64
                    -DNDK=${CWB_NDK} -DCMAKE_BIN=${CWB_SDK_CMAKE_BIN}
                    -DVK_CANVAS_DIR=${CWB_VK_CANVAS_DIR} -DFONT_ENGINE_DIR=${CWB_FONT_ENGINE_DIR} -DVKC_DIR=${CWB_VKC_DIR}
                    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_build.cmake)
-  set_tests_properties(cwb_native_arm64_build PROPERTIES TIMEOUT 3600)
+  set_tests_properties(cwb_native_arm64_build PROPERTIES TIMEOUT 3600 SKIP_RETURN_CODE 77)
 else()
   message(STATUS "test_CameraWithoutBlood: Android NDK/SDK cmake 3.22.1 not found -> cwb_native_arm64_build NOT registered (set ANDROID_HOME or -DCWB_NDK/-DCWB_SDK_CMAKE_BIN)")
 endif()
