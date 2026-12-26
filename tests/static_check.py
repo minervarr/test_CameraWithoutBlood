@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Static smoke checks of src-pro-camera.
+"""Static smoke checks of src_ProCamera.
 usage: static_check.py <src_dir> <test_dir>
  - python syntax (ast) of the tools/*.py of src_ and of tools/df_validate.py of test_
- - .gitmodules: audio_engine is the shared engine src-audio-engine at the same path; no other engine nested
+ - .gitmodules: audio_engine is the shared engine src_AudioEngine at the same path; no other engine nested
  - no secret files / passwords in clear / absolute home paths in the versioned part of src_ (submodule checkouts under libs/ are skipped)"""
 import ast, pathlib, re, sys
 
@@ -17,8 +17,8 @@ for f in pys:
         bad.append(f"{f}: {e}")
 
 gm = (src / ".gitmodules").read_text()
-if not re.search(r'path = libs/firstparty/audio_engine\s+url = https://github.com/minervarr/src-audio-engine\.git', gm):
-    bad.append(".gitmodules: libs/firstparty/audio_engine must point to src-audio-engine.git")
+if not re.search(r'path = libs/firstparty/audio_engine\s+url = https://github.com/minervarr/src_AudioEngine\.git', gm):
+    bad.append(".gitmodules: libs/firstparty/audio_engine must point to src_AudioEngine.git")
 for forbidden in ("minervarr/audio_engine", "archive_engine", "vk_canvas", "Vk_Canvas_Lb_LAW"):
     if forbidden in gm:
         bad.append(f".gitmodules mentions {forbidden}")

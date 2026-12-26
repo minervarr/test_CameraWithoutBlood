@@ -1,37 +1,37 @@
-# test-pro-camera: checks of the CameraWithoutBlood repository (Android camera app/library).
-# The program lives in a SIBLING repository (src-pro-camera, with its submodules initialised:
-# git submodule update --init --recursive) and the documentation in doc-pro-camera.
+# test_ProCamera: checks of the CameraWithoutBlood repository (Android camera app/library).
+# The program lives in a SIBLING repository (src_ProCamera, with its submodules initialised:
+# git submodule update --init --recursive) and the documentation in doc_ProCamera.
 # The original repository had NO tests and NO CMakeLists that runs on the host. The tests registered here are NEW:
-#   cwb_static_check            python syntax of the tools, .gitmodules layout (audio_engine = src-audio-engine), no secrets / absolute paths
+#   cwb_static_check            python syntax of the tools, .gitmodules layout (audio_engine = src_AudioEngine), no secrets / absolute paths
 #   cwb_native_arm64_build      (only if the Android NDK + SDK cmake 3.22.1 are found) cross-build of libcamera_recorder.so (baseline equivalent);
 #                               SKIPPED (exit 77) if libs/thirdparty/onnxruntime/lib/arm64-v8a/libonnxruntime.so is missing in src_
 #   cwb_gradle_java_compile     (only if a gradle executable is found) :camera/:demo/:engine-audio compileDebugJavaWithJavac, offline
 # Nothing here runs on a phone: camera, USB DAC, HEVC encoder, Vulkan on device and the .apk/.aar packaging are NOT tested.
 #
-#   cmake -S test-pro-camera -B build && ctest --test-dir build --output-on-failure
+#   cmake -S test_ProCamera -B build && ctest --test-dir build --output-on-failure
 cmake_minimum_required(VERSION 3.22)
 project(camera_without_blood_tests VERSION 1.0.0 LANGUAGES NONE)
 
-set(CWB_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src-pro-camera" CACHE PATH
-    "Path of the CameraWithoutBlood source repository (src-pro-camera)")
-set(CWB_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc-pro-camera" CACHE PATH
-    "Path of the CameraWithoutBlood documentation repository (doc-pro-camera)")
+set(CWB_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_ProCamera" CACHE PATH
+    "Path of the CameraWithoutBlood source repository (src_ProCamera)")
+set(CWB_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_ProCamera" CACHE PATH
+    "Path of the CameraWithoutBlood documentation repository (doc_ProCamera)")
 get_filename_component(CWB_SRC_DIR "${CWB_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 get_filename_component(CWB_DOC_DIR "${CWB_DOC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 if(NOT EXISTS "${CWB_SRC_DIR}/camera/src/main/cpp/CMakeLists.txt")
   message(FATAL_ERROR
-    "test-pro-camera: the program (src-pro-camera) was not found at '${CWB_SRC_DIR}'.\n"
-    "Clone/place src-pro-camera next to test-pro-camera, or pass -DCWB_SRC_DIR=/path/to/src-pro-camera.")
+    "test_ProCamera: the program (src_ProCamera) was not found at '${CWB_SRC_DIR}'.\n"
+    "Clone/place src_ProCamera next to test_ProCamera, or pass -DCWB_SRC_DIR=/path/to/src_ProCamera.")
 endif()
 if(NOT EXISTS "${CWB_DOC_DIR}/CLAUDE.md")
-  message(STATUS "test-pro-camera: doc-pro-camera not found at '${CWB_DOC_DIR}' (no test needs it).")
+  message(STATUS "test_ProCamera: doc_ProCamera not found at '${CWB_DOC_DIR}' (no test needs it).")
 endif()
 
 # Engines the app builds against (default: siblings of the source repo, as in src_'s CMakeLists)
 get_filename_component(_cwb_parent "${CWB_SRC_DIR}/.." ABSOLUTE)
-set(CWB_VK_CANVAS_DIR   "${_cwb_parent}/src-vulkan-canvas-engine"   CACHE PATH "src-vulkan-canvas-engine checkout")
-set(CWB_FONT_ENGINE_DIR "${_cwb_parent}/src-vulkan-font-engine" CACHE PATH "src-vulkan-font-engine checkout")
-set(CWB_VKC_DIR         "${_cwb_parent}/src-vulkan-compute-engine"        CACHE PATH "src-vulkan-compute-engine checkout")
+set(CWB_VK_CANVAS_DIR   "${_cwb_parent}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw checkout")
+set(CWB_FONT_ENGINE_DIR "${_cwb_parent}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine checkout")
+set(CWB_VKC_DIR         "${_cwb_parent}/src_VkCompute"        CACHE PATH "src_VkCompute checkout")
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 enable_testing()
@@ -67,7 +67,7 @@ if(CWB_NDK AND CWB_SDK_CMAKE_BIN)
                    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_build.cmake)
   set_tests_properties(cwb_native_arm64_build PROPERTIES TIMEOUT 3600 SKIP_RETURN_CODE 77)
 else()
-  message(STATUS "test-pro-camera: Android NDK/SDK cmake 3.22.1 not found -> cwb_native_arm64_build NOT registered (set ANDROID_HOME or -DCWB_NDK/-DCWB_SDK_CMAKE_BIN)")
+  message(STATUS "test_ProCamera: Android NDK/SDK cmake 3.22.1 not found -> cwb_native_arm64_build NOT registered (set ANDROID_HOME or -DCWB_NDK/-DCWB_SDK_CMAKE_BIN)")
 endif()
 
 # ---- Java compile through Gradle (offline: needs AGP already in the gradle cache) ----
@@ -85,5 +85,5 @@ if(CWB_GRADLE AND _sdk)
                    :camera:compileDebugJavaWithJavac :demo:compileDebugJavaWithJavac :engine-audio:compileDebugJavaWithJavac)
   set_tests_properties(cwb_gradle_java_compile PROPERTIES TIMEOUT 1800)
 else()
-  message(STATUS "test-pro-camera: gradle or ANDROID_HOME not found -> cwb_gradle_java_compile NOT registered (-DCWB_GRADLE=/path/to/gradle)")
+  message(STATUS "test_ProCamera: gradle or ANDROID_HOME not found -> cwb_gradle_java_compile NOT registered (-DCWB_GRADLE=/path/to/gradle)")
 endif()
